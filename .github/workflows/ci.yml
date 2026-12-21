@@ -16,6 +16,8 @@ jobs:
         working-directory: backend
   frontend:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.53.1-noble
     defaults:
       run:
         working-directory: frontend
@@ -28,5 +30,4 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
       - run: npm test
