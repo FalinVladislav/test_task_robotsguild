@@ -1,5 +1,6 @@
 import type { FormEvent, RefObject } from "react";
 import type { ApiError } from "../api/meetingApi";
+import { isBlankTranscript } from "../validation";
 import styles from "./TranscriptForm.module.css";
 import panelStyles from "./Panel.module.css";
 
@@ -14,7 +15,7 @@ export default function TranscriptForm(p: Props) {
   return <form className={panelStyles.panel} onSubmit={p.onSubmit} aria-busy={p.loading}>
     <div className={panelStyles.panelHeader}>
       <label htmlFor="transcript">Текст встречи</label>
-      <button type="button" className={styles.linkButton} onClick={p.onExample} disabled={p.loading || p.text.length > 0}>Вставить пример <span aria-hidden="true">↗</span></button>
+      <button type="button" className={styles.linkButton} onClick={p.onExample} disabled={p.loading || !isBlankTranscript(p.text)}>Вставить пример <span aria-hidden="true">↗</span></button>
     </div>
     <textarea className={styles.transcript} id="transcript" ref={p.inputRef} value={p.text} onChange={e => p.onChange(e.target.value)}
       readOnly={p.loading} placeholder="Вставьте сюда расшифровку встречи…" aria-invalid={p.validation || over}

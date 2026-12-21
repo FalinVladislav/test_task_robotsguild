@@ -17,11 +17,11 @@ test("empty, loading, failure, retry and result", async ({ page }) => {
   await expect(field).toHaveCSS("resize", "vertical");
   await expect(page.locator("form")).toHaveCSS("padding", "24px");
   await page.getByRole("button", { name: "Подвести итоги" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Вставьте текст встречи.");
+  await expect(page.getByRole("alert")).toHaveText("Вставьте текст встречи. Поле не может быть пустым или содержать только пробелы.");
   expect(requests).toBe(0);
   await field.fill(" \t");
   await page.getByRole("button", { name: "Подвести итоги" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Вставьте текст встречи.");
+  await expect(page.getByRole("alert")).toHaveText("Вставьте текст встречи. Поле не может быть пустым или содержать только пробелы.");
   expect(requests).toBe(0);
   await field.fill("Аня подготовит макет. Релиз в пятницу.");
   await page.getByRole("button", { name: "Подвести итоги" }).click();
@@ -68,4 +68,33 @@ test("explicit deadline and unknown assignee are rendered correctly", async ({ p
   await expect(tasks.nth(0)).not.toContainText("Срок");
   await expect(tasks.nth(1)).toContainText("до среды");
   await expect(tasks.nth(1)).not.toContainText("Ответственные");
+});
+
+test("all blank variants are rejected without a request", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/api/meetings/analyze", async route => {
+    requests++;
+    await route.abort();
+  });
+  await page.goto("/");
+  const field = page.getByLabel("Текст встречи");
+  const submit = page.getByRole("button", { name: "Подвести итоги" });
+  for (const value of ["", "    ", "\t\n", "\u00a0\u202f", "\u200b\ufeff", "\u200c\u200d\u2060"]) {
+    await field.fill(value);
+    if (value !== "") {
+      await expect(page.getByRole("alert")).toContainText("только пробелы");
+      expect(requests).toBe(0);
+    }
+    await submit.click();
+    await expect(page.getByRole("alert")).toContainText("Поле не может быть пустым или содержать только пробелы");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("button", { name: "Вставить пример" })).toBeEnabled();
+    expect(requests).toBe(0);
+  }
+  await field.fill("Аня подготовит макет.");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(field).toHaveAttribute("aria-invalid", "false");
+  await field.fill("");
+  await expect(page.getByRole("alert")).toContainText("Вставьте текст встречи");
+  expect(requests).toBe(0);
 });

@@ -1,9 +1,15 @@
+import unicodedata
+
 from pydantic import StrictStr
 
 from .base import StrictModel
 
 MAX_CHARS = 20_000
-BLANK = " \t\n\r\v\f\x1c\x1d\x1e\x1f\x85\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff\u200b"
+EMPTY_TRANSCRIPT_MESSAGE = "Вставьте текст встречи. Поле не может быть пустым или содержать только пробелы."
+
+
+def is_blank_transcript(value: str) -> bool:
+    return all(char.isspace() or unicodedata.category(char) == "Cf" for char in value)
 
 
 def normalize_lines(value: str) -> str:

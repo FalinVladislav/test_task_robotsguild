@@ -10,7 +10,7 @@ from app.api.errors import error_response
 from app.core.errors import AnalysisError
 from app.prompts.meeting_analysis import PROMPT_VERSION
 from app.schemas.errors import ErrorResponse
-from app.schemas.meeting import BLANK, MAX_CHARS, MeetingRequest, MeetingResult, normalize_lines
+from app.schemas.meeting import EMPTY_TRANSCRIPT_MESSAGE, MAX_CHARS, MeetingRequest, MeetingResult, is_blank_transcript, normalize_lines
 
 router = APIRouter(prefix="/api/meetings")
 logger = logging.getLogger("uvicorn.error")
@@ -34,8 +34,8 @@ async def read_transcript(request: Request) -> str:
         transcript.encode("utf-8")
     except (ValidationError, UnicodeError) as exc:
         raise AnalysisError(422, "invalid_input", "Проверьте текст встречи.") from exc
-    if not transcript.strip(BLANK):
-        raise AnalysisError(422, "empty_transcript", "Вставьте текст встречи.")
+    if is_blank_transcript(transcript):
+        raise AnalysisError(422, "empty_transcript", EMPTY_TRANSCRIPT_MESSAGE)
     if len(transcript) > MAX_CHARS:
         raise AnalysisError(413, "input_too_long", "Сократите текст до 20 000 символов.")
     return transcript

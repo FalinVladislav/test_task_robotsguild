@@ -18,12 +18,13 @@ def api():
         yield client, model
 
 
-@pytest.mark.parametrize("value", ["", "  \t\r\n", "\u00a0", "\ufeff\u200b"])
+@pytest.mark.parametrize("value", ["", "  \t\r\n", "\u00a0", "\ufeff\u200b", "   ", "\u202f\u2007", "\u200c\u200d\u2060"])
 def test_empty(api, value):
     client, model = api
     response = client.post("/api/meetings/analyze", json={"transcript": value})
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "empty_transcript"
+    assert "только пробелы" in response.json()["error"]["message"]
     model.assert_not_called()
 
 

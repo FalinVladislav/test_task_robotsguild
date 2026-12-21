@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { analyzeMeeting, ApiError } from "../api/meetingApi";
 import type { MeetingResult } from "../types/meeting";
+import { EMPTY_TRANSCRIPT_MESSAGE, isBlankTranscript } from "../validation";
 
 const EXAMPLE = "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму.";
 const MAX = 20_000;
-const BLANK = /^[\s\u001c-\u001f\u0085\u200b]*$/u;
 
 export function useMeetingAnalysis() {
   const [text, setText] = useState("");
@@ -26,13 +26,17 @@ export function useMeetingAnalysis() {
     if (result && window.matchMedia("(max-width: 760px)").matches) resultRef.current?.focus();
   }, [result]);
   function changeText(value: string) {
-    setText(value); setError(null); setResult(null);
+    setText(value);
+    setError(isBlankTranscript(value)
+      ? new ApiError("empty_transcript", EMPTY_TRANSCRIPT_MESSAGE)
+      : null);
+    setResult(null);
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (pending.current || cooldown) return;
-    if (BLANK.test(text)) {
-      setError(new ApiError("empty_transcript", "Вставьте текст встречи."));
+    if (isBlankTranscript(text)) {
+      setError(new ApiError("empty_transcript", EMPTY_TRANSCRIPT_MESSAGE));
       inputRef.current?.focus(); return;
     }
     if (count > MAX) {

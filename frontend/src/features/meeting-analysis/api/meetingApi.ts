@@ -1,4 +1,5 @@
 import type { MeetingResult } from "../types/meeting";
+import { EMPTY_TRANSCRIPT_MESSAGE, isBlankTranscript } from "../validation";
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public retryAfter = 0) {
@@ -15,6 +16,9 @@ function validResult(value: unknown): value is MeetingResult {
       (task.deadline === null || typeof task.deadline === "string"));
 }
 export async function analyzeMeeting(transcript: string, signal: AbortSignal): Promise<MeetingResult> {
+  if (isBlankTranscript(transcript)) {
+    throw new ApiError("empty_transcript", EMPTY_TRANSCRIPT_MESSAGE);
+  }
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal.addEventListener("abort", abort, { once: true });
