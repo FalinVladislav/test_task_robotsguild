@@ -1,0 +1,8 @@
+.panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; }
+.panelHeader { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 20px; font-size: 18px; font-weight: 600; }
+.panelHeader h2 { font-size: inherit; font-weight: inherit; margin: 0; }
+.spinner { width: var(--spinner-size, 18px); height: var(--spinner-size, 18px); border: 2px solid var(--spinner-border, #888); border-top-color: var(--spinner-top, transparent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media(max-width: 760px) { .panel { padding: 18px; } }
+@media(max-width: 370px) { .panel { padding: 14px; } .panelHeader { font-size: 16px; } }
+@media(prefers-reduced-motion: reduce) { .spinner { animation: none; } }

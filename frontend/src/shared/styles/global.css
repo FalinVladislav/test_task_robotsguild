@@ -1,0 +1,20 @@
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #eeeeed;
+  background: #171717;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --foreground: #eeeeed;
+  --muted: #a7a7a4;
+  --line: #363636;
+  --surface: #1b1b1b;
+  --accent: #e6e5df;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, textarea:focus-visible, h2:focus-visible { outline: 2px solid #e6e5df; outline-offset: 4px; }
+::selection { color: #161616; background: #d7d4ca; }
